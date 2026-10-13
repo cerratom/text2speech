@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.ruff_cache/
+
+# uv
+uv.lock
+.python-version
+
+# Env
+.env
+
+# Models (large, downloaded at setup)
+models/
+*.safetensors
+*.bin
+*.pt
+
+# User data
+data/voices/*
+!data/voices/.gitkeep
+data/uploads/*
+!data/uploads/.gitkeep
+data/outputs/*
+!data/outputs/.gitkeep
+
+# Streamlit
+.streamlit/secrets.toml
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/

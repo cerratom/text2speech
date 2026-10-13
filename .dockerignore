@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+data/voices/*
+!data/voices/.gitkeep
+data/uploads/*
+!data/uploads/.gitkeep
+data/outputs/*
+!data/outputs/.gitkeep
+models/
+.env

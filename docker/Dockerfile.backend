@@ -1,0 +1,23 @@
+# Backend: FastAPI + Qwen3-TTS (GPU). Build from the repo root:
+#   docker build -f docker/Dockerfile.backend -t t2s-backend .
+FROM nvidia/cuda:12.1.0-cudnn8-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1
+ENV UV_LINK_MODE=copy
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.12 python3.12-venv curl ca-certificates libsndfile1 ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /app
+COPY pyproject.toml uv.lock README.md .python-version ./
+COPY backend/ ./backend/
+RUN /bin/uv sync --frozen --no-dev
+
+COPY .env.example ./.env.example
+EXPOSE 8000
+
+VOLUMES ["/app/data", "/root/.cache/huggingface"]
+CMD ["/bin/uv", "run", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

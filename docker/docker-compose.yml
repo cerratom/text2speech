@@ -1,0 +1,42 @@
+# Run from the repo root (or this dir with adjusted paths):
+#   docker compose -f docker/docker-compose.yml up --build
+# Requires the NVIDIA Container Toolkit for GPU access.
+name: text2speech
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ../.env
+    environment:
+      MODEL_DEVICE: cuda:0
+    volumes:
+      - ../data:/app/data
+      - hf-cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      - "8501:8501"
+    environment:
+      API_BASE_URL: http://backend:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
